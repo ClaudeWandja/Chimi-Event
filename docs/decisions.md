@@ -78,3 +78,41 @@ Ces points orientent la conception ; ils ne remplacent pas un avis juridique.
 ### D15. Pas de règle `consistent-type-imports` côté API
 
 Dans l'API, transformer en `import type` une classe utilisée seulement comme type de paramètre de constructeur supprime les métadonnées dont NestJS a besoin pour l'injection de dépendances, et casse l'application au démarrage. La règle n'est donc active que dans le site (où `verbatimModuleSyntax` l'exige). La configuration initiale, qui interdisait les `import type` partout, était erronée.
+
+## Phase 2 — Backend métier (19/10/2026)
+
+### D16. argon2id natif de Node.js
+
+Node 24 intègre argon2id (`crypto.argon2`). On l'utilise plutôt que le paquet `argon2` : aucune compilation native ni script d'installation à autoriser. Paramètres OWASP (19 Mio, 2 passes), stockage au format PHC standard.
+
+### D17. Rattachement des clients sur l'adresse e-mail uniquement
+
+Un test a révélé qu'un rattachement par téléphone permettait, en saisissant le numéro d'une autre personne, d'associer sa demande (et ses courriels) à la fiche de cette personne. Le rattachement automatique se fait donc **uniquement sur l'e-mail**. Un téléphone identique avec un autre e-mail crée une fiche distincte, signalée à l'équipe (`possibleDuplicates`) pour vérification humaine.
+
+### D18. Factures immuables protégées par la base de données
+
+En plus des contrôles de l'API, des déclencheurs PostgreSQL refusent toute modification des montants, lignes, numéro ou coordonnées d'une facture émise, ainsi que sa suppression. Seuls le statut, le montant payé et l'annulation peuvent évoluer. Correction = avoir (numérotation `AVO-`) puis nouvelle facture. Numérotation continue par année, sans trou, via un compteur verrouillé dans la transaction.
+
+### D19. Confirmation : verrous pessimistes + version optimiste
+
+La confirmation verrouille la demande (`FOR UPDATE`), vérifie sa `version`, verrouille les articles concernés triés par identifiant, recalcule la disponibilité sur les seules réservations confirmées, puis enregistre. Vérifié par un test : trois confirmations simultanées sur le même stock → une seule réussit. Le délai minimal de commande (`leadTimeDays`) n'est qu'un avertissement : l'équipe peut l'accepter après l'appel.
+
+### D20. Courriels : file d'envoi (outbox) en base
+
+Les courriels sont écrits dans `NotificationOutbox` dans la même transaction que l'action métier, puis envoyés par un traitement périodique (15 s, `FOR UPDATE SKIP LOCKED`, réessais 1, 2, 4… min, abandon après 8 échecs, relance manuelle). Une panne SMTP ne fait jamais échouer une demande. Le PDF d'un devis est généré au moment de l'envoi.
+
+### D21. Validation : un message en français par champ
+
+Quand plusieurs règles échouent pour un même champ, seule la plus pertinente est renvoyée ; les messages par défaut de class-validator (en anglais) sont traduits automatiquement. Les DTO destinés à Swagger seulement (ex. champ fichier) sont séparés des DTO validés.
+
+### D22. Préchargement de `@nestjs/common` sous Jest
+
+`@nestjs/throttler` 6.7 (seule version publiée, compatible NestJS 12 selon ses dépendances déclarées) est en CommonJS et fait `require('@nestjs/common')`. Sous Jest (et seulement sous Jest), ce `require` échoue si le module ES est en cours d'évaluation. `test/setup/preload-nest.js` charge entièrement `@nestjs/common` et `@nestjs/core` avant les tests. Aucun impact à l'exécution normale (vérifié).
+
+### D23. Données de démonstration via les vrais services
+
+`prisma/seed/demo.ts` démarre un contexte NestJS et passe par les services métier (mêmes règles qu'en usage réel). Il s'exécute depuis la version compilée (`dist`), car `tsx` ne produit pas les métadonnées de décorateurs nécessaires à l'injection de dépendances. Seul l'historique passé (événements terminés, pour les statistiques) est inséré directement, le formulaire public refusant les dates passées.
+
+### D24. Paiement en ligne : interface prête, aucun prestataire actif
+
+`PaymentProvider` (création de session de paiement, webhook signé) avec l'implémentation `DisabledPaymentProvider` par défaut. Aucun paiement n'est simulé. L'enregistrement manuel refuse le moyen « paiement en ligne », réservé aux confirmations du prestataire.

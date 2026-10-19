@@ -201,10 +201,8 @@ export class PhotoUpdateDto {
   sortOrder?: number;
 }
 
+/** Champs texte validés lors de l'ajout d'une photo (le fichier lui-même est lu par multer). */
 export class PhotoUploadDto {
-  @ApiProperty({ type: 'string', format: 'binary' })
-  file!: unknown;
-
   @ApiProperty({ description: 'Description de la photo (accessibilité)' })
   @Trim()
   @IsString({ message: 'Décrivez la photo en quelques mots (utile aux personnes malvoyantes).' })
@@ -263,4 +261,10 @@ export class AdminOfferingQueryDto extends PublicOfferingQueryDto {
   @Type(() => String)
   @IsString()
   date?: string;
+}
+
+/** Schéma affiché dans la documentation Swagger (fichier + description). Non utilisé pour la validation. */
+export class PhotoUploadSchema extends PhotoUploadDto {
+  @ApiProperty({ type: 'string', format: 'binary' })
+  file!: unknown;
 }

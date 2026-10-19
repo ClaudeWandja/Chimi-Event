@@ -27,6 +27,7 @@ import {
   CreateOfferingDto,
   PhotoUpdateDto,
   PhotoUploadDto,
+  PhotoUploadSchema,
   PublicOfferingQueryDto,
   UpdateCategoryDto,
   UpdateOfferingDto,
@@ -193,7 +194,7 @@ export class AdminCatalogController {
   @Post('offerings/:id/photos')
   @ApiOperation({ summary: 'Ajouter une photo (JPEG, PNG ou WebP, 5 Mo maximum)' })
   @ApiConsumes('multipart/form-data')
-  @ApiBody({ type: PhotoUploadDto })
+  @ApiBody({ type: PhotoUploadSchema })
   @UseInterceptors(FileInterceptor('file', { limits: { fileSize: MAX_PHOTO_BYTES, files: 1 } }))
   addPhoto(
     @Param('id') id: string,

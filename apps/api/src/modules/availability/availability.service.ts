@@ -98,16 +98,16 @@ export class AvailabilityService {
       2 * maxBuffer,
     );
 
-    const [allocations, blocks] = await Promise.all([
-      this.confirmedAllocations(
-        db,
-        [...byId.keys()],
-        windowStart,
-        windowEnd,
-        options.excludeRequestId,
-      ),
-      this.blocks(db, [...byId.keys()], windowStart, windowEnd),
-    ]);
+    // Requêtes successives (et non en parallèle) : `db` peut être une transaction,
+    // qui n'utilise qu'une seule connexion.
+    const allocations = await this.confirmedAllocations(
+      db,
+      [...byId.keys()],
+      windowStart,
+      windowEnd,
+      options.excludeRequestId,
+    );
+    const blocks = await this.blocks(db, [...byId.keys()], windowStart, windowEnd);
 
     return items.map((item) => {
       const offering = byId.get(item.offeringId);

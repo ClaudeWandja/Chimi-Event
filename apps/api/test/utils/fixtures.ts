@@ -3,6 +3,7 @@ import { addDays, todayInTimeZone } from '@chimi/shared';
 import request from 'supertest';
 import type { Offering } from '../../src/generated/prisma/client.js';
 import { AdminsService } from '../../src/modules/admins/admins.service.js';
+import { SessionService } from '../../src/modules/auth/session.service.js';
 import type { CreateBookingRequestDto } from '../../src/modules/booking-requests/booking-requests.dto.js';
 import { BookingRequestsService } from '../../src/modules/booking-requests/booking-requests.service.js';
 import { PrismaService } from '../../src/prisma/prisma.service.js';
@@ -74,6 +75,21 @@ export async function loginAgent(
   const agent = request.agent(app.getHttpServer());
   await agent.post('/api/v1/auth/login').send({ email, password: ADMIN_PASSWORD }).expect(200);
   return agent;
+}
+
+/**
+ * Session ouverte directement par le service (sans passer par le formulaire de connexion,
+ * limité à 5 tentatives par minute). Le parcours de connexion HTTP est testé à part.
+ */
+export async function sessionAgent(
+  app: INestApplication,
+  email = 'gerante@example.test',
+): Promise<TestAgent> {
+  const admin = await app.get(PrismaService).admin.findUniqueOrThrow({ where: { email } });
+  const { token } = await app
+    .get(SessionService)
+    .create(admin.id, { ipAddress: null, userAgent: 'jest' });
+  return request.agent(app.getHttpServer()).set('Cookie', `chimi_session=${token}`);
 }
 
 export async function createRental(

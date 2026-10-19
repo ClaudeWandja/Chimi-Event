@@ -15,7 +15,9 @@
     "prisma:generate": "prisma generate",
     "db:migrate": "prisma migrate dev && prisma generate",
     "db:deploy": "prisma migrate deploy",
-    "db:reset": "prisma migrate reset --force"
+    "db:reset": "prisma migrate reset --force",
+    "admin:create": "tsx scripts/create-admin.ts",
+    "db:seed:demo": "nest build && node dist/prisma/seed/demo.js"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.8",

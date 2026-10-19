@@ -10,6 +10,8 @@ import { AvailabilityModule } from './modules/availability/availability.module.j
 import { BookingRequestsModule } from './modules/booking-requests/booking-requests.module.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { CustomersModule } from './modules/customers/customers.module.js';
+import { DashboardModule } from './modules/dashboard/dashboard.module.js';
+import { DocumentsModule } from './modules/documents/documents.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { SettingsModule } from './modules/settings/settings.module.js';
@@ -38,6 +40,8 @@ const envFile = findEnvFile();
     NotificationsModule,
     CustomersModule,
     BookingRequestsModule,
+    DocumentsModule,
+    DashboardModule,
   ],
   providers: [
     // Déclaré avant le garde de session : les abus sont bloqués avant toute requête en base.
