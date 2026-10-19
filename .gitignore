@@ -1,0 +1,36 @@
+# Dépendances
+node_modules/
+
+# Builds
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Variables d'environnement (ne jamais versionner de secrets)
+.env
+.env.*
+!.env.example
+
+# Fichiers téléversés en local
+apps/api/storage/
+
+# Prisma (client généré)
+apps/api/src/generated/
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Journaux et OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Éditeurs
+.vscode/*
+!.vscode/extensions.json
+.idea/
