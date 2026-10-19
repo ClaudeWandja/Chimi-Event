@@ -1,6 +1,6 @@
 // Schéma de la base de données. Voir docs/modele-de-donnees.md.
-// Phase 1 : paramètres de l'entreprise et taxes (valide la chaîne Prisma → PostgreSQL).
-// Les entités métier sont ajoutées en phase 2.
+// Conventions : montants en cents (Int), dates d'événement en jours calendaires (@db.Date),
+// horodatages techniques en UTC (timestamptz), identifiants cuid non devinables.
 
 generator client {
   provider            = "prisma-client"
@@ -12,6 +12,8 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// ─────────────────────────────── Paramètres ───────────────────────────────
 
 /// Paramètres de l'entreprise (une seule ligne, id = "default").
 /// Les valeurs par défaut sont provisoires et modifiables depuis l'administration.
@@ -32,7 +34,10 @@ model BusinessSettings {
   invoicePaymentTermsDays Int      @default(30)
   quoteTerms              String?
   invoiceFooter           String?
+  /// Adresse qui reçoit les alertes « nouvelle demande ».
   notifyEmail             String?
+  /// Durée de conservation des demandes terminées avant anonymisation (Loi 25).
+  dataRetentionMonths     Int      @default(36)
   demoMode                Boolean  @default(false)
   createdAt               DateTime @default(now()) @db.Timestamptz(3)
   updatedAt               DateTime @updatedAt @db.Timestamptz(3)
@@ -53,4 +58,546 @@ model TaxRate {
   sortOrder          Int      @default(0)
   createdAt          DateTime @default(now()) @db.Timestamptz(3)
   updatedAt          DateTime @updatedAt @db.Timestamptz(3)
+}
+
+// ─────────────────────────────── Administration ───────────────────────────────
+
+/// Rôles prévus pour l'avenir ; la V1 n'utilise que OWNER (accès complet).
+enum AdminRole {
+  OWNER
+}
+
+model Admin {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  name              String
+  passwordHash      String
+  role              AdminRole @default(OWNER)
+  isActive          Boolean   @default(true)
+  failedLoginCount  Int       @default(0)
+  lockedUntil       DateTime? @db.Timestamptz(3)
+  lastLoginAt       DateTime? @db.Timestamptz(3)
+  passwordChangedAt DateTime  @default(now()) @db.Timestamptz(3)
+  createdAt         DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime  @updatedAt @db.Timestamptz(3)
+
+  sessions      AdminSession[]
+  auditLogs     AuditLog[]
+  statusChanges StatusChange[]
+  contactLogs   ContactLog[]
+}
+
+/// Session de connexion : seul le hachage SHA-256 du jeton est stocké.
+model AdminSession {
+  id                String    @id @default(cuid())
+  adminId           String
+  tokenHash         String    @unique
+  createdAt         DateTime  @default(now()) @db.Timestamptz(3)
+  lastSeenAt        DateTime  @default(now()) @db.Timestamptz(3)
+  /// Expiration glissante (inactivité).
+  expiresAt         DateTime  @db.Timestamptz(3)
+  /// Expiration absolue, quelle que soit l'activité.
+  absoluteExpiresAt DateTime  @db.Timestamptz(3)
+  revokedAt         DateTime? @db.Timestamptz(3)
+  ipAddress         String?
+  userAgent         String?
+
+  admin Admin @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+}
+
+/// Journal des opérations administratives importantes (jamais de secret dans `details`).
+model AuditLog {
+  id         String   @id @default(cuid())
+  adminId    String?
+  action     String
+  entityType String
+  entityId   String?
+  details    Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  admin Admin? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+// ─────────────────────────────── Catalogue ───────────────────────────────
+
+enum OfferingType {
+  /// Matériel, mobilier ou décor loué : géré en stock.
+  RENTAL
+  /// Prestation réalisée sur place (décoration, installation…) : gérée en capacité par jour.
+  SERVICE
+}
+
+enum PricingUnit {
+  PER_ITEM_PER_DAY
+  PER_ITEM
+  PER_EVENT
+  PER_HOUR
+  ON_QUOTE
+}
+
+enum ItemStatus {
+  AVAILABLE
+  MAINTENANCE
+  RETIRED
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  offerings Offering[]
+}
+
+/// Élément du catalogue. Les menus « Services » et « Matériel » de l'administration
+/// sont deux vues de cette même table : le stock est ainsi centralisé.
+model Offering {
+  id                    String       @id @default(cuid())
+  type                  OfferingType
+  name                  String
+  slug                  String       @unique
+  shortDescription      String
+  description           String
+  categoryId            String?
+  /// Prix indicatif en cents (nul si « sur devis »).
+  priceAmount           Int?
+  pricingUnit           PricingUnit
+  minQuantity           Int          @default(1)
+  maxQuantityPerRequest Int?
+  bookingConditions     String?
+  isActive              Boolean      @default(true)
+  isFeatured            Boolean      @default(false)
+
+  // Matériel (RENTAL)
+  stockQuantity  Int?
+  itemStatus     ItemStatus @default(AVAILABLE)
+  /// Jours bloqués avant et après la location (livraison, retour, nettoyage).
+  turnaroundDays Int        @default(0)
+
+  // Prestations (SERVICE)
+  /// Nombre d'événements pouvant être servis simultanément.
+  dailyCapacity Int?
+  setupDays     Int  @default(0)
+  teardownDays  Int  @default(0)
+  /// Délai minimal entre la demande et l'événement.
+  leadTimeDays  Int  @default(0)
+
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  category           Category?           @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  photos             OfferingPhoto[]
+  bookingItems       BookingItem[]
+  availabilityBlocks AvailabilityBlock[]
+  quoteLines         QuoteLine[]
+
+  @@index([type, isActive])
+  @@index([categoryId])
+}
+
+model OfferingPhoto {
+  id          String   @id @default(cuid())
+  offeringId  String
+  storageKey  String   @unique
+  altText     String
+  contentType String
+  sizeBytes   Int
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  offering Offering @relation(fields: [offeringId], references: [id], onDelete: Cascade)
+
+  @@index([offeringId])
+}
+
+/// Période d'indisponibilité : d'une offre précise, ou de toute l'entreprise si offeringId est nul.
+model AvailabilityBlock {
+  id         String   @id @default(cuid())
+  offeringId String?
+  startDate  DateTime @db.Date
+  endDate    DateTime @db.Date
+  reason     String
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  offering Offering? @relation(fields: [offeringId], references: [id], onDelete: Cascade)
+
+  @@index([startDate, endDate])
+}
+
+// ─────────────────────────────── Clients et demandes ───────────────────────────────
+
+model Customer {
+  id              String    @id @default(cuid())
+  fullName        String
+  email           String?
+  /// E-mail en minuscules : sert au dédoublonnage.
+  emailNormalized String?   @unique
+  phone           String?
+  /// Téléphone au format international (+15145551234).
+  phoneNormalized String?
+  organization    String?
+  internalNotes   String?
+  /// Renseignée quand les données personnelles ont été effacées (Loi 25).
+  anonymizedAt    DateTime? @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @db.Timestamptz(3)
+
+  bookingRequests BookingRequest[]
+
+  @@index([phoneNormalized])
+  @@index([fullName])
+}
+
+enum BookingStatus {
+  PENDING_REVIEW
+  TO_CONTACT
+  AWAITING_CUSTOMER
+  CONFIRMED
+  REFUSED
+  CANCELLED
+  COMPLETED
+}
+
+/// Demande de réservation. Une « réservation » est une demande CONFIRMED ou COMPLETED.
+model BookingRequest {
+  id                String        @id @default(cuid())
+  /// Référence lisible communiquée au client (ex. CHM-7KQ2-9XHD). Ne suffit pas à consulter la demande.
+  reference         String        @unique
+  /// Hachage SHA-256 du jeton secret du lien de suivi.
+  trackingTokenHash String        @unique
+  customerId        String
+  status            BookingStatus @default(PENDING_REVIEW)
+  eventType         String
+  eventStartDate    DateTime      @db.Date
+  eventEndDate      DateTime      @db.Date
+  venueName         String?
+  venueAddress      String?
+  venueCity         String
+  guestCount        Int?
+  customerMessage   String?
+  internalNotes     String?
+  /// Estimation au moment de la demande (indicative, hors taxes, en cents).
+  estimatedTotal    Int
+  currency          String        @db.Char(3)
+  /// Consentement explicite à la collecte des renseignements personnels (Loi 25).
+  consentAt         DateTime      @db.Timestamptz(3)
+  /// Verrou optimiste : incrémenté à chaque modification.
+  version           Int           @default(0)
+  submittedAt       DateTime      @default(now()) @db.Timestamptz(3)
+  statusChangedAt   DateTime      @default(now()) @db.Timestamptz(3)
+  confirmedAt       DateTime?     @db.Timestamptz(3)
+  updatedAt         DateTime      @updatedAt @db.Timestamptz(3)
+
+  customer      Customer             @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  items         BookingItem[]
+  statusChanges StatusChange[]
+  contactLogs   ContactLog[]
+  quotes        Quote[]
+  invoices      Invoice[]
+  notifications NotificationOutbox[]
+
+  @@index([status])
+  @@index([eventStartDate])
+  @@index([customerId])
+  @@index([submittedAt])
+}
+
+model BookingItem {
+  id                  String       @id @default(cuid())
+  bookingRequestId    String
+  offeringId          String
+  quantity            Int
+  /// Instantanés au moment de la demande : un changement de prix ultérieur ne la modifie pas.
+  unitPriceSnapshot   Int?
+  pricingUnitSnapshot PricingUnit
+  nameSnapshot        String
+  typeSnapshot        OfferingType
+  startDate           DateTime     @db.Date
+  endDate             DateTime     @db.Date
+  notes               String?
+
+  bookingRequest BookingRequest @relation(fields: [bookingRequestId], references: [id], onDelete: Cascade)
+  offering       Offering       @relation(fields: [offeringId], references: [id], onDelete: Restrict)
+
+  @@index([offeringId, startDate, endDate])
+  @@index([bookingRequestId])
+}
+
+model StatusChange {
+  id               String         @id @default(cuid())
+  bookingRequestId String
+  fromStatus       BookingStatus?
+  toStatus         BookingStatus
+  note             String?
+  phoneConfirmed   Boolean        @default(false)
+  customerNotified Boolean        @default(false)
+  /// Nul quand le changement vient du client (envoi de la demande) ou du système.
+  adminId          String?
+  createdAt        DateTime       @default(now()) @db.Timestamptz(3)
+
+  bookingRequest BookingRequest @relation(fields: [bookingRequestId], references: [id], onDelete: Cascade)
+  admin          Admin?         @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([bookingRequestId, createdAt])
+}
+
+enum ContactChannel {
+  PHONE
+  EMAIL
+  IN_PERSON
+  OTHER
+}
+
+enum ContactOutcome {
+  REACHED
+  NO_ANSWER
+  LEFT_MESSAGE
+}
+
+model ContactLog {
+  id               String         @id @default(cuid())
+  bookingRequestId String
+  channel          ContactChannel
+  outcome          ContactOutcome
+  note             String?
+  adminId          String?
+  createdAt        DateTime       @default(now()) @db.Timestamptz(3)
+
+  bookingRequest BookingRequest @relation(fields: [bookingRequestId], references: [id], onDelete: Cascade)
+  admin          Admin?         @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([bookingRequestId, createdAt])
+}
+
+// ─────────────────────────────── Devis, factures, paiements ───────────────────────────────
+
+enum DiscountType {
+  NONE
+  PERCENT
+  AMOUNT
+}
+
+enum QuoteStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  DECLINED
+}
+
+model Quote {
+  id               String       @id @default(cuid())
+  number           String       @unique
+  bookingRequestId String
+  status           QuoteStatus  @default(DRAFT)
+  validUntil       DateTime     @db.Date
+  currency         String       @db.Char(3)
+  discountType     DiscountType @default(NONE)
+  /// PERCENT : points de base (1000 = 10 %). AMOUNT : cents.
+  discountValue    Int          @default(0)
+  /// Instantané des taxes : [{ code, label, ratePerMillion, registrationNumber, amount }].
+  taxLines         Json
+  subtotal         Int
+  discountTotal    Int
+  taxTotal         Int
+  total            Int
+  terms            String?
+  notes            String?
+  sentAt           DateTime?    @db.Timestamptz(3)
+  respondedAt      DateTime?    @db.Timestamptz(3)
+  createdById      String?
+  createdAt        DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime     @updatedAt @db.Timestamptz(3)
+
+  bookingRequest BookingRequest @relation(fields: [bookingRequestId], references: [id], onDelete: Restrict)
+  lines          QuoteLine[]
+  invoices       Invoice[]
+
+  @@index([bookingRequestId])
+  @@index([status])
+}
+
+model QuoteLine {
+  id          String  @id @default(cuid())
+  quoteId     String
+  offeringId  String?
+  description String
+  quantity    Int
+  unitPrice   Int
+  lineTotal   Int
+  sortOrder   Int     @default(0)
+
+  quote    Quote     @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  offering Offering? @relation(fields: [offeringId], references: [id], onDelete: SetNull)
+
+  @@index([quoteId])
+}
+
+enum InvoiceKind {
+  INVOICE
+  /// Avoir : annule une facture émise (montants positifs, à soustraire).
+  CREDIT_NOTE
+}
+
+enum InvoiceStatus {
+  DRAFT
+  ISSUED
+  PARTIALLY_PAID
+  PAID
+  CANCELLED
+}
+
+/// Une facture émise (status ≠ DRAFT) est protégée par un déclencheur PostgreSQL :
+/// ses montants, lignes et coordonnées ne peuvent plus être modifiés (correction par avoir).
+model Invoice {
+  id                String        @id @default(cuid())
+  /// Attribué à l'émission (numérotation continue par année), nul en brouillon.
+  number            String?       @unique
+  kind              InvoiceKind   @default(INVOICE)
+  status            InvoiceStatus @default(DRAFT)
+  bookingRequestId  String
+  quoteId           String?
+  correctsInvoiceId String?       @unique
+  issueDate         DateTime?     @db.Date
+  dueDate           DateTime?     @db.Date
+  sellerSnapshot    Json?
+  customerSnapshot  Json?
+  currency          String        @db.Char(3)
+  discountType      DiscountType  @default(NONE)
+  discountValue     Int           @default(0)
+  taxLines          Json
+  subtotal          Int
+  discountTotal     Int
+  taxTotal          Int
+  total             Int
+  amountPaid        Int           @default(0)
+  notes             String?
+  cancellationNote  String?
+  createdById       String?
+  issuedAt          DateTime?     @db.Timestamptz(3)
+  cancelledAt       DateTime?     @db.Timestamptz(3)
+  createdAt         DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime      @updatedAt @db.Timestamptz(3)
+
+  bookingRequest  BookingRequest @relation(fields: [bookingRequestId], references: [id], onDelete: Restrict)
+  quote           Quote?         @relation(fields: [quoteId], references: [id], onDelete: SetNull)
+  correctsInvoice Invoice?       @relation("CreditNote", fields: [correctsInvoiceId], references: [id], onDelete: Restrict)
+  creditNote      Invoice?       @relation("CreditNote")
+  lines           InvoiceLine[]
+  payments        Payment[]
+
+  @@index([bookingRequestId])
+  @@index([status])
+  @@index([issueDate])
+}
+
+model InvoiceLine {
+  id          String @id @default(cuid())
+  invoiceId   String
+  description String
+  quantity    Int
+  unitPrice   Int
+  lineTotal   Int
+  sortOrder   Int    @default(0)
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  @@index([invoiceId])
+}
+
+enum DocumentScope {
+  QUOTE
+  INVOICE
+  CREDIT_NOTE
+}
+
+/// Compteur de numérotation verrouillé dans la transaction d'émission : aucun doublon, aucun trou.
+model DocumentCounter {
+  scope     DocumentScope
+  year      Int
+  lastValue Int           @default(0)
+
+  @@id([scope, year])
+}
+
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
+  INTERAC
+  CHECK
+  CARD_TERMINAL
+  /// Paiement en ligne confirmé par un prestataire (Stripe), par webhook signé uniquement.
+  PROVIDER
+  OTHER
+}
+
+enum PaymentStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+  CANCELLED
+}
+
+/// Aucune donnée de carte bancaire n'est jamais enregistrée.
+model Payment {
+  id                String        @id @default(cuid())
+  invoiceId         String
+  amount            Int
+  method            PaymentMethod
+  status            PaymentStatus
+  provider          String?
+  providerReference String?       @unique
+  receivedAt        DateTime      @db.Timestamptz(3)
+  note              String?
+  cancellationNote  String?
+  recordedById      String?
+  createdAt         DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime      @updatedAt @db.Timestamptz(3)
+
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  @@index([invoiceId])
+}
+
+// ─────────────────────────────── Notifications ───────────────────────────────
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+/// File d'envoi des courriels, alimentée dans la même transaction que l'action métier :
+/// une panne du serveur de courriel ne fait jamais échouer l'enregistrement d'une demande.
+model NotificationOutbox {
+  id               String             @id @default(cuid())
+  type             String
+  recipient        String
+  subject          String
+  textBody         String
+  htmlBody         String
+  /// Pièce jointe générée au moment de l'envoi (ex. { "quotePdf": "<id>" }).
+  attachments      Json?
+  status           NotificationStatus @default(PENDING)
+  attempts         Int                @default(0)
+  nextAttemptAt    DateTime           @default(now()) @db.Timestamptz(3)
+  lastError        String?
+  sentAt           DateTime?          @db.Timestamptz(3)
+  bookingRequestId String?
+  createdAt        DateTime           @default(now()) @db.Timestamptz(3)
+
+  bookingRequest BookingRequest? @relation(fields: [bookingRequestId], references: [id], onDelete: SetNull)
+
+  @@index([status, nextAttemptAt])
+  @@index([bookingRequestId])
 }

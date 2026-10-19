@@ -69,6 +69,21 @@ export class EnvironmentVariables {
   @IsOptional()
   @IsEmail()
   ADMIN_NOTIFY_EMAIL?: string;
+
+  /** Adresse publique du site, utilisée dans les liens des courriels (suivi de demande). */
+  @IsOptional()
+  @IsUrl({ require_tld: false, require_protocol: true })
+  PUBLIC_WEB_URL?: string;
+
+  /** Envoi automatique des courriels en file d'attente (désactivé pendant les tests). */
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  NOTIFICATIONS_WORKER?: 'true' | 'false';
+
+  /** Dossier de stockage des photos téléversées. */
+  @IsOptional()
+  @IsString()
+  UPLOAD_DIR?: string;
 }
 
 export function validateEnv(config: Record<string, unknown>): EnvironmentVariables {

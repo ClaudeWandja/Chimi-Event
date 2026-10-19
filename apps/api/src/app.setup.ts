@@ -4,6 +4,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { AllExceptionsFilter } from './common/errors/all-exceptions.filter.js';
+import { createOriginCheck } from './common/security/origin.middleware.js';
 import { createValidationPipe } from './common/validation/validation.pipe.js';
 import { EnvironmentVariables } from './config/env.js';
 
@@ -34,6 +35,7 @@ export function configureApp(app: INestApplication): void {
     credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'PUT', 'DELETE'],
   });
+  app.use(createOriginCheck(allowedOrigins));
 
   app.useGlobalPipes(createValidationPipe());
   app.useGlobalFilters(new AllExceptionsFilter());
