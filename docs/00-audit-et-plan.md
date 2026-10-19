@@ -62,8 +62,8 @@ Le détail est dans [architecture.md](architecture.md) et [modele-de-donnees.md]
 6. **Authentification admin par session serveur** : cookie `httpOnly`, `Secure`, `SameSite=Strict`, jeton opaque haché en base (révocable), mot de passe argon2id, verrouillage temporaire après échecs répétés, limitation de débit.
 7. **Notifications via une file d'envoi en base** (« outbox ») : l'enregistrement d'une demande ne dépend jamais de la disponibilité du serveur de courriel ; un traitement périodique envoie et réessaie.
 8. **Factures immuables une fois émises** : numérotation séquentielle sans trou par année, corrections uniquement par **avoir** (facture d'annulation) puis nouvelle facture.
-9. **Paiements** : suivi manuel des paiements reçus (espèces, virement, mobile money, chèque) + interface `PaymentProvider` prête pour un prestataire. Aucun prestataire n'est activé par défaut ; aucun paiement n'est présenté comme réussi sans confirmation.
-10. **Montants en unités mineures entières** (centimes, ou francs pour une devise sans décimales comme le XAF), devise configurable dans les paramètres.
+9. **Paiements** : suivi manuel des paiements reçus (comptant, virement Interac, chèque…) + interface `PaymentProvider` prête pour **Stripe** (prestataire retenu). Aucun prestataire n'est activé par défaut ; aucun paiement n'est présenté comme réussi sans confirmation.
+10. **Montants en unités mineures entières** (cents de dollar canadien), devise configurable dans les paramètres. **Plusieurs taxes par document** (TPS + TVQ au Québec), taux exprimés en millionièmes pour représenter exactement 9,975 %.
 11. **Identité provisoire** : nom affiché par défaut « Chimi Events » (repris du nom du dossier du projet), entièrement modifiable dans Paramètres. Aucune coordonnée réelle n'est inventée : adresse, téléphone et identifiants légaux sont des valeurs d'exemple explicitement marquées comme telles.
 
 ## 5. Spike technique réalisé : NestJS 12 (ESM) + Jest
@@ -94,11 +94,11 @@ Décision : on conserve NestJS 12 et Jest ; les scripts de test de l'API positio
 
 Valeurs par défaut retenues en attendant, toutes modifiables dans Paramètres sans toucher au code :
 
-1. **Nom commercial** : « Chimi Events » est-il le nom réel ? (pris du nom du dossier)
-2. **Devise et taxes** : par défaut EUR et TVA 20 %. Si l'activité est par exemple au Cameroun : XAF et TVA 19,25 %.
+1. **Nom commercial** : ✅ **Chimi Events** (confirmé le 19/10/2026).
+2. **Devise et taxes** : ✅ **Canada (Québec)** — dollar canadien (CAD), TPS 5 % et TVQ 9,975 % calculées séparément sur le même montant. Voir [decisions.md](decisions.md) (D10).
 3. **Langue** : interface en français uniquement pour la V1 (textes regroupés pour permettre une traduction ultérieure).
-4. **Prestataire de paiement** envisagé (Stripe, mobile money…) : aucun intégré en V1, l'interface est prête.
-5. **Hébergement** cible : la V1 fournit des images Docker et une configuration générique.
+4. **Prestataire de paiement** : ✅ **Stripe** (à intégrer quand un compte Stripe sera disponible ; développement en mode test). Voir D11.
+5. **Hébergement** : ✅ **non décidé** — la V1 fournit des images Docker et une configuration générique. Voir D12.
 
 ## 8. Plan d'implémentation par phases et critères de vérification
 

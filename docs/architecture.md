@@ -124,7 +124,7 @@ Messages prévus : accusé de réception (client), nouvelle demande (admin), cha
 ## 6. Paiements
 
 - Enregistrement manuel des paiements reçus hors ligne, rattachés à une facture ; le statut de la facture (`PARTIALLY_PAID`, `PAID`) est recalculé côté serveur.
-- Interface `PaymentProvider` (`createPaymentIntent`, `handleWebhook`) avec une implémentation `DisabledPaymentProvider` par défaut. Un paiement `PROVIDER` ne passe à `CONFIRMED` que sur réception d'un webhook signé du prestataire.
+- Interface `PaymentProvider` (`createPaymentIntent`, `handleWebhook`) avec une implémentation `DisabledPaymentProvider` par défaut. Prestataire visé : **Stripe** (Checkout + webhooks signés, devise CAD). Un paiement `PROVIDER` ne passe à `CONFIRMED` que sur réception d'un webhook signé du prestataire.
 - Aucune donnée de carte bancaire ne transite ni n'est stockée par l'application.
 
 ## 7. Frontend

@@ -40,3 +40,31 @@ En développement, Vite relaie `/api` vers l'API ; en production, un proxy fera 
 ### D9. Typographies
 
 Les familles prévues (Inter, Cormorant Garamond) ne sont pas encore chargées : le site utilise pour l'instant les polices système de repli (Segoe UI / Georgia). Elles seront auto-hébergées en phase 3 (aucun appel à un service tiers).
+
+## Réponses du client (19/10/2026)
+
+### D10. Québec : dollar canadien, TPS et TVQ
+
+L'entreprise facture au Québec. Conséquences :
+
+- Devise par défaut `CAD`, fuseau `America/Toronto` (celui de Montréal), formats `fr-CA` (`1 234,56 $`).
+- **Deux taxes** s'appliquent aux locations de biens meubles et aux services de décoration : la **TPS (5 %)** et la **TVQ (9,975 %)**. Chacune est calculée sur le montant après réduction, sans taxe sur taxe, et arrondie au cent séparément, comme elle apparaît sur la facture.
+- Les taux sont stockés en millionièmes (`ratePerMillion`), seule représentation entière exacte de 9,975 %. Ils vivent dans la table `TaxRate` (créée avec TPS et TVQ par la migration `quebec_taxes`), modifiable depuis Paramètres : aucun taux n'est codé en dur dans les calculs.
+- Les factures afficheront les **numéros d'inscription TPS et TVQ** (champ `registrationNumber`), exigés par les règles de facturation des taxes de vente.
+- Une entreprise non inscrite (régime du petit fournisseur) désactive simplement les deux taxes.
+- ⚠️ Les taux et l'assujettissement des prestations sont à **confirmer avec le comptable** de l'entreprise : l'application les rend configurables mais ne constitue pas un avis fiscal.
+
+### D11. Paiement en ligne : Stripe (plus tard)
+
+Stripe prend en charge le dollar canadien. L'intégration prévue (phase 2+, quand l'entreprise aura un compte) : Stripe Checkout, confirmation **uniquement** par webhook signé, aucune donnée de carte ne transite par l'application. Le développement utilise les clés de **mode test** de Stripe ; sans clés configurées, le paiement en ligne est désactivé et seul le suivi manuel des paiements est proposé.
+
+### D12. Hébergement non décidé
+
+On livre une configuration générique : images Docker de l'API et du site, PostgreSQL externe, proxy HTTPS servant le site et `/api` sur le même domaine (cf. D7). Le choix de l'hébergeur pourra se faire en phase 6.
+
+### D13. Cadre québécois à respecter (points d'attention)
+
+- **Loi 25 (protection des renseignements personnels)** : l'application collecte des coordonnées de clients. Prévu : page « Politique de confidentialité » en langage clair (contenu à fournir par l'entreprise), consentement explicite dans le formulaire de demande, collecte limitée au nécessaire, durée de conservation configurable avec anonymisation des anciennes demandes, journal des accès administratifs. La désignation d'un responsable de la protection des renseignements personnels relève de l'entreprise.
+- **Charte de la langue française** : l'interface, les courriels, les devis et les factures sont en français.
+
+Ces points orientent la conception ; ils ne remplacent pas un avis juridique.

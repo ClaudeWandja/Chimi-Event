@@ -97,7 +97,7 @@ docker/           Scripts d'initialisation de PostgreSQL
 | Phase                      | État        | Contenu vérifié                                                                                                 |
 | -------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------- |
 | 0 — Audit et planification | ✅ Terminée | Documentation de conception                                                                                     |
-| 1 — Fondations             | ✅ Terminée | Build, lint, formatage, 45 tests automatisés, API ↔ PostgreSQL, site ↔ API via proxy, Swagger, affichage mobile |
+| 1 — Fondations             | ✅ Terminée | Build, lint, formatage, 51 tests automatisés, API ↔ PostgreSQL, site ↔ API via proxy, Swagger, affichage mobile |
 | 2 — Backend métier         | ⏳ À faire  |                                                                                                                 |
 | 3 — Interface publique     | ⏳ À faire  |                                                                                                                 |
 | 4 — Administration         | ⏳ À faire  |                                                                                                                 |
