@@ -1,4 +1,6 @@
-import { fromDayNumber, toDayNumber } from '@chimi/shared';
+import { formatDateRange, fromDayNumber, toDayNumber } from '@chimi/shared';
+
+const day = (iso: string) => formatDateRange(iso, iso);
 
 /**
  * Moteur de disponibilité : fonctions pures, sans accès à la base, entièrement testées.
@@ -177,13 +179,13 @@ export function describeIssue(profileName: string, issue: AvailabilityIssue): st
     case 'NOT_BOOKABLE':
       return `« ${profileName} » n’est pas réservable actuellement (désactivé ou en entretien).`;
     case 'BLOCKED':
-      return `« ${profileName} » est indisponible du ${issue.startDate} au ${issue.endDate} : ${issue.reason}.`;
+      return `« ${profileName} » est indisponible ${formatDateRange(issue.startDate, issue.endDate).replace(/^(\d)/, 'le $1')} : ${issue.reason}.`;
     case 'LEAD_TIME':
       return `« ${profileName} » doit être commandé au moins ${issue.leadTimeDays} jour(s) à l’avance.`;
     case 'INSUFFICIENT':
       return issue.available === 0
-        ? `« ${profileName} » : plus aucune disponibilité autour du ${issue.peakDate} (${issue.requested} demandé${issue.requested > 1 ? 's' : ''}).`
-        : `« ${profileName} » : il ne reste que ${issue.available} disponible${issue.available > 1 ? 's' : ''} autour du ${issue.peakDate}, alors que ${issue.requested} ${issue.requested > 1 ? 'sont demandés' : 'est demandé'}.`;
+        ? `« ${profileName} » : plus aucune disponibilité autour du ${day(issue.peakDate)} (${issue.requested} demandé${issue.requested > 1 ? 's' : ''}).`
+        : `« ${profileName} » : il ne reste que ${issue.available} disponible${issue.available > 1 ? 's' : ''} autour du ${day(issue.peakDate)}, alors que ${issue.requested} ${issue.requested > 1 ? 'sont demandés' : 'est demandé'}.`;
   }
 }
 

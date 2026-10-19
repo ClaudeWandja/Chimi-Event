@@ -45,25 +45,34 @@ export function todayInTimeZone(timeZone: string, now: Date = new Date()): strin
   }).format(now);
 }
 
+/** En français, le premier jour du mois s'écrit « 1er » (« 1er juillet »). */
+function firstOfMonth(text: string): string {
+  return text.replace(/(^|\s)1 (?=\p{L})/gu, '$11er ');
+}
+
 /** « samedi 13 juin 2026 » */
 export function formatDateLong(isoDate: string, locale = 'fr-CA'): string {
-  return new Intl.DateTimeFormat(locale, {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(`${isoDate}T00:00:00Z`));
+  return firstOfMonth(
+    new Intl.DateTimeFormat(locale, {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(`${isoDate}T00:00:00Z`)),
+  );
 }
 
 /** « 13 juin 2026 » ou « du 12 au 14 juin 2026 » */
 export function formatDateRange(start: string, end: string, locale = 'fr-CA'): string {
   const format = (iso: string) =>
-    new Intl.DateTimeFormat(locale, {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-      timeZone: 'UTC',
-    }).format(new Date(`${iso}T00:00:00Z`));
+    firstOfMonth(
+      new Intl.DateTimeFormat(locale, {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }).format(new Date(`${iso}T00:00:00Z`)),
+    );
   return start === end ? format(start) : `du ${format(start)} au ${format(end)}`;
 }

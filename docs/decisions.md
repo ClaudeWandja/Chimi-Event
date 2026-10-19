@@ -138,3 +138,25 @@ Tant que l'entreprise n'a pas ajouté ses photos, un visuel neutre (dégradé de
 ### D29. Polices auto-hébergées
 
 Inter et Cormorant Garamond (polices variables, paquets `@fontsource-variable`) sont servies par le site lui-même : aucun appel à un service tiers (protection de la vie privée des visiteurs), découpage par alphabet pour ne charger que le nécessaire.
+
+## Phase 4 — Administration (19/10/2026)
+
+### D30. Administration chargée à part
+
+L'administration est un module chargé à la demande (`React.lazy`) sous `/admin/*`. Les visiteurs du site public ne téléchargent jamais son code (dont la bibliothèque de graphiques).
+
+### D31. Organisation par activité, actions explicites
+
+Menu dans l'ordre du quotidien : Accueil, Demandes, Réservations, Services, Matériel, Clients, Devis et factures, Statistiques, Paramètres. Chaque page a un titre, une phrase d'explication, une action principale visible et des états vides qui disent quoi faire. Les boutons portent l'action en clair (« Confirmer la réservation », « Refuser la demande », « Appeler le client »). Toute action importante ou définitive passe par une boîte de confirmation accessible (Radix Dialog : focus piégé, Échap), et chaque réussite est annoncée par un message éphémère.
+
+### D32. Fiche demande « tout-en-un »
+
+La fiche d'une demande réunit sur une seule page : prochaine étape expliquée, boutons de changement de statut, disponibilité de chaque prestation, client (appel en un clic, doublons possibles), suivi des appels, modification de la demande, devis et factures, notes internes, historique et courriels. Toute modification renvoie la `version` lue : si un collègue a modifié la demande entre-temps, le serveur refuse et le message invite à recharger.
+
+### D33. Session expirée en cours d'utilisation
+
+Toute réponse 401 de l'API efface l'administrateur en mémoire, ce qui renvoie à la page de connexion avec l'adresse demandée conservée (`?suite=`), limitée aux pages `/admin` (pas de redirection ouverte).
+
+### D34. Statistiques lisibles
+
+Une série par graphique (pas de légende, le titre la nomme), période écrite en toutes lettres, barres fines à extrémité arrondie, grille discrète, infobulle au survol et tableau des chiffres sous chaque graphique (accessibilité). Couleur validée par le script du guide de visualisation (contraste ≥ 3:1).

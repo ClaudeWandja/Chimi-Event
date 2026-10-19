@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { maskEmail, normalizeEmail, normalizePhone, formatPhone } from './contact.js';
 import {
   addDays,
+  formatDateLong,
   formatDateRange,
   inclusiveDayCount,
   isIsoDate,
@@ -36,6 +37,11 @@ describe('dates calendaires', () => {
   it('formate une période lisible', () => {
     expect(formatDateRange('2026-06-13', '2026-06-13')).toBe('13 juin 2026');
     expect(formatDateRange('2026-06-12', '2026-06-14')).toBe('du 12 juin 2026 au 14 juin 2026');
+    expect(formatDateRange('2026-07-01', '2026-07-05')).toBe(
+      'du 1er juillet 2026 au 5 juillet 2026',
+    );
+    expect(formatDateLong('2026-11-01')).toBe('dimanche 1er novembre 2026');
+    expect(formatDateRange('2026-11-11', '2026-11-11')).toBe('11 novembre 2026');
   });
 });
 

@@ -1,4 +1,5 @@
 import type { RouteObject } from 'react-router';
+import { AdminEntry } from './AdminEntry';
 import { RouteErrorPage } from './RouteErrorPage';
 import { CatalogPage } from '../public-site/catalog/CatalogPage';
 import { OfferingPage } from '../public-site/catalog/OfferingPage';
@@ -12,6 +13,11 @@ import { RequestSentPage } from '../public-site/request/RequestSentPage';
 import { TrackingByTokenPage, TrackingLookupPage } from '../public-site/tracking/TrackingPages';
 
 export const routes: RouteObject[] = [
+  {
+    path: 'admin/*',
+    errorElement: <RouteErrorPage />,
+    element: <AdminEntry />,
+  },
   {
     element: <PublicLayout />,
     errorElement: <RouteErrorPage />,

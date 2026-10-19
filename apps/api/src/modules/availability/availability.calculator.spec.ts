@@ -228,7 +228,7 @@ describe('affichage', () => {
         peakDate: '2026-06-13',
       }),
     ).toBe(
-      '« Chaise pliante » : il ne reste que 3 disponibles autour du 2026-06-13, alors que 10 sont demandés.',
+      '« Chaise pliante » : il ne reste que 3 disponibles autour du 13 juin 2026, alors que 10 sont demandés.',
     );
   });
 
