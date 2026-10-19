@@ -1,6 +1,6 @@
 # Chimi Events — plateforme de réservation événementielle
 
-> **État du projet : Phase 2 terminée (backend métier).** L'API couvre tout le métier et est vérifiée par des tests automatisés : catalogue, disponibilités, demandes sans compte, suivi sécurisé, confirmation avec contrôle du stock, devis, factures, avoirs, paiements, courriels, tableau de bord. **Les écrans (site public et administration) ne sont pas encore développés** : ils arrivent en phases 3 et 4. Voir [l'avancement](#avancement).
+> **État du projet : Phase 3 terminée (site public).** Les clients peuvent consulter le catalogue, composer une demande sans compte, l'envoyer et la suivre. L'API couvre tout le métier (phase 2). **L'administration (écrans) n'est pas encore développée** : elle arrive en phase 4 ; d'ici là, l'équipe ne peut traiter les demandes que par l'API (Swagger). Voir [l'avancement](#avancement).
 
 Application web destinée à une entreprise de services événementiels : location de matériel et de mobilier, décoration sur place et autres prestations configurables. Les clients composent une demande sans créer de compte ; l'entreprise la valide après un échange téléphonique, puis gère réservations, stock, devis, factures et statistiques depuis une administration pensée pour des utilisateurs non techniciens.
 
@@ -82,12 +82,12 @@ Charge un catalogue, des clients et des demandes **fictifs** (domaine `example.t
 npm run dev
 ```
 
-| Adresse                        | Contenu                                              |
-| ------------------------------ | ---------------------------------------------------- |
-| http://localhost:5173          | Site web (les appels `/api` sont relayés vers l'API) |
-| http://localhost:3000/api/v1   | API REST                                             |
-| http://localhost:3000/api/docs | Documentation Swagger (désactivée en production)     |
-| http://localhost:8025          | Mailpit : courriels interceptés en développement     |
+| Adresse                        | Contenu                                                 |
+| ------------------------------ | ------------------------------------------------------- |
+| http://localhost:5173          | Site public (les appels `/api` sont relayés vers l'API) |
+| http://localhost:3000/api/v1   | API REST                                                |
+| http://localhost:3000/api/docs | Documentation Swagger (désactivée en production)        |
+| http://localhost:8025          | Mailpit : courriels interceptés en développement        |
 
 Les courriels (accusés de réception, changements de statut, devis) sont mis en file d'attente en base puis envoyés toutes les 15 secondes ; en développement, ils arrivent dans Mailpit et jamais chez de vrais destinataires.
 
@@ -108,7 +108,7 @@ Les tests d'intégration utilisent **exclusivement** la base désignée par `DAT
 
 ```
 apps/api          API NestJS (prisma/ : schéma et migrations)
-apps/web          Site public et, à venir, administration
+apps/web          Site public (public-site/) et, à venir, administration (admin/)
 packages/shared   Règles et libellés partagés
 docs/             Documentation de conception
 docker/           Scripts d'initialisation de PostgreSQL
@@ -116,12 +116,12 @@ docker/           Scripts d'initialisation de PostgreSQL
 
 ## Avancement
 
-| Phase                      | État        | Contenu vérifié                                                                                                                                                                                                                                                                                                                     |
-| -------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0 — Audit et planification | ✅ Terminée | Documentation de conception                                                                                                                                                                                                                                                                                                         |
-| 1 — Fondations             | ✅ Terminée | Build, lint, formatage, 51 tests automatisés, API ↔ PostgreSQL, site ↔ API via proxy, Swagger, affichage mobile                                                                                                                                                                                                                     |
-| 2 — Backend métier         | ✅ Terminée | API complète (74 routes documentées dans Swagger) ; 98 tests de l'API (35 unitaires, 63 d'intégration sur PostgreSQL) et 27 du paquet partagé, dont : confirmations simultanées, factures immuables en base, accès refusé sur toutes les routes d'administration ; PDF et tableau de bord vérifiés sur les données de démonstration |
-| 3 — Interface publique     | ⏳ À faire  |                                                                                                                                                                                                                                                                                                                                     |
-| 4 — Administration         | ⏳ À faire  |                                                                                                                                                                                                                                                                                                                                     |
-| 5 — Intégration et E2E     | ⏳ À faire  |                                                                                                                                                                                                                                                                                                                                     |
-| 6 — Livraison              | ⏳ À faire  |                                                                                                                                                                                                                                                                                                                                     |
+| Phase                      | État        | Contenu vérifié                                                                                                                                                                                                                                                                                                                                                                        |
+| -------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0 — Audit et planification | ✅ Terminée | Documentation de conception                                                                                                                                                                                                                                                                                                                                                            |
+| 1 — Fondations             | ✅ Terminée | Build, lint, formatage, 51 tests automatisés, API ↔ PostgreSQL, site ↔ API via proxy, Swagger, affichage mobile                                                                                                                                                                                                                                                                        |
+| 2 — Backend métier         | ✅ Terminée | API complète (74 routes documentées dans Swagger) ; 98 tests de l'API (35 unitaires, 63 d'intégration sur PostgreSQL) et 27 du paquet partagé, dont : confirmations simultanées, factures immuables en base, accès refusé sur toutes les routes d'administration ; PDF et tableau de bord vérifiés sur les données de démonstration                                                    |
+| 3 — Interface publique     | ✅ Terminée | Accueil, catalogue (recherche, filtres, pagination), fiches, « Ma demande » (estimation, disponibilité indicative), formulaire en 3 étapes, confirmation, suivi par lien ou référence + e-mail, confidentialité (Loi 25) ; 47 tests Vitest/Testing Library ; parcours complet vérifié dans le navigateur (ordinateur et mobile 375 px, sans débordement), courriels reçus dans Mailpit |
+| 4 — Administration         | ⏳ À faire  |                                                                                                                                                                                                                                                                                                                                                                                        |
+| 5 — Intégration et E2E     | ⏳ À faire  |                                                                                                                                                                                                                                                                                                                                                                                        |
+| 6 — Livraison              | ⏳ À faire  |                                                                                                                                                                                                                                                                                                                                                                                        |

@@ -1,50 +1,59 @@
 import { screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { routes } from '../app/routes';
+import { mockApi, offeringFixture, page, settingsFixture } from '../test/mock-api';
 import { renderRoutes } from '../test/render';
 
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
+afterEach(() => vi.unstubAllGlobals());
 
-describe('page d’accueil (phase 1)', () => {
-  it('indique la vérification en cours puis le bon fonctionnement du serveur', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: async () => ({ status: 'ok', database: 'ok' }),
-      }),
-    );
+describe('page d’accueil', () => {
+  it('présente le principe et les prestations mises en avant', async () => {
+    mockApi({
+      'GET /settings/public': { body: settingsFixture },
+      'GET /catalog/offerings': { body: page([offeringFixture()]) },
+      'GET /catalog/categories': {
+        body: [{ name: 'Mobilier', slug: 'mobilier', description: 'Chaises et tables' }],
+      },
+    });
     renderRoutes(routes);
-    expect(screen.getByText('Vérification en cours…')).toBeInTheDocument();
-    expect(await screen.findByText(/serveur et la base de données répondent/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('sans compte à créer');
+    expect(screen.getByRole('heading', { name: 'Comment ça marche ?' })).toBeInTheDocument();
+    expect(
+      screen.getByText(/ne devient une réservation qu’après confirmation par téléphone/),
+    ).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Chaise Chiavari dorée' })).toHaveAttribute(
+      'href',
+      '/catalogue/chaise-chiavari-doree',
+    );
+    expect(await screen.findByRole('link', { name: /Mobilier/ })).toHaveAttribute(
+      'href',
+      '/catalogue?categorie=mobilier',
+    );
   });
 
-  it('explique le problème et propose de réessayer si le serveur est injoignable', async () => {
-    const fetchMock = vi
-      .fn()
-      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
-      .mockResolvedValue({ ok: true, status: 200, json: async () => ({ status: 'ok' }) });
-    vi.stubGlobal('fetch', fetchMock);
+  it('signale clairement le mode démonstration', async () => {
+    mockApi({
+      'GET /settings/public': { body: { ...settingsFixture, demoMode: true } },
+      'GET /catalog/offerings': { body: page([]) },
+      'GET /catalog/categories': { body: [] },
+    });
     renderRoutes(routes);
-
-    expect(await screen.findByText(/Vérifiez votre connexion internet/)).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
-    expect(await screen.findByText(/serveur et la base de données répondent/)).toBeInTheDocument();
+    expect(await screen.findByText(/Site de démonstration/)).toBeInTheDocument();
+    expect(await screen.findByText(/catalogue est en cours de préparation/)).toBeInTheDocument();
   });
 
   it('affiche une page claire pour une adresse inconnue', async () => {
-    vi.stubGlobal('fetch', vi.fn());
+    mockApi({ 'GET /settings/public': { body: settingsFixture } });
     renderRoutes(routes, '/adresse-inconnue');
     expect(await screen.findByRole('heading', { name: 'Page introuvable' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Revenir à l’accueil' })).toHaveAttribute('href', '/');
   });
 
   it('propose un lien d’évitement vers le contenu pour la navigation au clavier', () => {
-    vi.stubGlobal('fetch', vi.fn().mockReturnValue(new Promise(() => undefined)));
+    mockApi({
+      'GET /settings/public': { body: settingsFixture },
+      'GET /catalog/offerings': { body: page([]) },
+      'GET /catalog/categories': { body: [] },
+    });
     renderRoutes(routes);
     expect(screen.getByRole('link', { name: 'Aller au contenu' })).toHaveAttribute(
       'href',

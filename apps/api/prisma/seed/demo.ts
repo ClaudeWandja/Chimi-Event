@@ -133,7 +133,7 @@ async function main(): Promise<void> {
           shortDescription: (extra['shortDescription'] as string) ?? `${name} en location.`,
           description:
             (extra['description'] as string) ??
-            `${name}, propre et vérifié avant chaque location. Livraison possible.`,
+            `Article propre et vérifié avant chaque location. Livraison possible.`,
           categoryId: categories[category]!.id,
           priceAmount: price,
           pricingUnit: 'PER_ITEM_PER_DAY',

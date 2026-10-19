@@ -116,3 +116,25 @@ Quand plusieurs règles échouent pour un même champ, seule la plus pertinente 
 ### D24. Paiement en ligne : interface prête, aucun prestataire actif
 
 `PaymentProvider` (création de session de paiement, webhook signé) avec l'implémentation `DisabledPaymentProvider` par défaut. Aucun paiement n'est simulé. L'enregistrement manuel refuse le moyen « paiement en ligne », réservé aux confirmations du prestataire.
+
+## Phase 3 — Interface publique (19/10/2026)
+
+### D25. « Ma demande » conservée dans le navigateur
+
+La sélection (prestations, quantités, dates) est gardée dans le `localStorage`, synchronisée entre onglets et relue avec contrôle de forme (un contenu altéré est ignoré). C'est une commodité : les prix, quantités autorisées et disponibilités sont toujours revérifiés par l'API à l'envoi. Aucun compte n'est demandé.
+
+### D26. Formulaire en trois étapes, validé deux fois
+
+Événement → coordonnées → vérification et envoi (React Hook Form + Zod). Chaque étape est validée avant de passer à la suivante, le curseur se place sur le premier champ à corriger et le titre de l'étape reçoit le focus. Les règles reprennent celles de l'API, qui reste seule juge : une erreur renvoyée par le serveur est rattachée au bon champ et ramène à la bonne étape. Un champ piège invisible écarte les robots. Le consentement (Loi 25) est obligatoire.
+
+### D27. Jeton de suivi : affiché une fois, jamais stocké durablement
+
+Après l'envoi, la réponse (référence + jeton) est gardée en `sessionStorage` le temps de l'onglet, pour que la page de confirmation survive à un rechargement. Le jeton n'apparaît que dans l'adresse de la page de suivi et dans le courriel du client.
+
+### D28. Pas de photos inventées
+
+Tant que l'entreprise n'a pas ajouté ses photos, un visuel neutre (dégradé de la charte et icône selon le type) les remplace. Aucune image d'illustration externe n'est utilisée.
+
+### D29. Polices auto-hébergées
+
+Inter et Cormorant Garamond (polices variables, paquets `@fontsource-variable`) sont servies par le site lui-même : aucun appel à un service tiers (protection de la vie privée des visiteurs), découpage par alphabet pour ne charger que le nécessaire.
