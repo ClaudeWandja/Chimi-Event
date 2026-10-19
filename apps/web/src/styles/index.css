@@ -1,0 +1,75 @@
+@import 'tailwindcss';
+
+/*
+ * Jetons de design : source unique des couleurs, typographies et rayons.
+ * Toute la charte (site public et administration) en découle.
+ * Contrastes vérifiés : texte principal ≥ 7:1, texte secondaire ≥ 4.5:1 sur les fonds clairs.
+ */
+@theme {
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Cormorant Garamond', 'Georgia', 'Times New Roman', serif;
+
+  /* Marque : prune profonde + champagne (le champagne est décoratif, jamais pour du texte sur fond clair) */
+  --color-brand-50: #f8f1f6;
+  --color-brand-100: #efdfeb;
+  --color-brand-200: #dcbcd4;
+  --color-brand-600: #7a3a68;
+  --color-brand-700: #5b2a4e;
+  --color-brand-800: #47203d;
+  --color-brand-900: #2f1528;
+  --color-champagne-200: #f3e3c4;
+  --color-champagne-400: #e9c98f;
+  --color-champagne-600: #a87a35;
+  /* Variante foncée utilisable pour du texte (contraste ≥ 4.5:1 sur fond clair) */
+  --color-champagne-800: #7a5620;
+
+  /* Neutres chauds */
+  --color-ink: #1f1a1d;
+  --color-ink-muted: #5a5157;
+  --color-surface: #ffffff;
+  --color-canvas: #faf7f5;
+  --color-line: #e6dfe3;
+
+  /* Statuts (fond clair + texte foncé : contraste ≥ 4.5:1) */
+  --color-status-warning-bg: #fdf1d8;
+  --color-status-warning-fg: #7a4b00;
+  --color-status-info-bg: #e3eefc;
+  --color-status-info-fg: #154a8a;
+  --color-status-accent-bg: #efe6fb;
+  --color-status-accent-fg: #5631a0;
+  --color-status-success-bg: #e2f4e8;
+  --color-status-success-fg: #1d6b3a;
+  --color-status-danger-bg: #fde6e6;
+  --color-status-danger-fg: #a12222;
+  --color-status-neutral-bg: #eeecec;
+  --color-status-neutral-fg: #4a4547;
+  --color-status-done-bg: #d9ece6;
+  --color-status-done-fg: #0f5040;
+
+  --radius-card: 0.875rem;
+}
+
+@layer base {
+  html {
+    color: var(--color-ink);
+    background-color: var(--color-canvas);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Repère de focus visible et cohérent pour la navigation au clavier */
+  :focus-visible {
+    outline: 3px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

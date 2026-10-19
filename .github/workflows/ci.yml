@@ -1,0 +1,70 @@
+name: Vérifications
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint, build et tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: chimi
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: chimi_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U chimi -d chimi_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      NODE_ENV: test
+      # Base éphémère propre à la CI : aucun secret réel.
+      DATABASE_URL: postgresql://chimi:ci-only-password@localhost:5432/chimi_test
+      DATABASE_URL_TEST: postgresql://chimi:ci-only-password@localhost:5432/chimi_test
+      WEB_ORIGIN: http://localhost:5173
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Vérifier le formatage
+        run: npm run format:check
+
+      - name: Construire (paquet partagé, API, site)
+        run: npm run build
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Vérifier les types
+        run: npm run typecheck
+
+      - name: Tests unitaires
+        run: npm test
+
+      - name: Tests d'intégration de l'API (PostgreSQL)
+        run: npm run test:integration

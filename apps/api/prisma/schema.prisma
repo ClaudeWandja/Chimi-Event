@@ -1,0 +1,39 @@
+// Schéma de la base de données. Voir docs/modele-de-donnees.md.
+// Phase 1 : paramètres de l'entreprise uniquement (valide la chaîne Prisma → PostgreSQL).
+// Les entités métier sont ajoutées en phase 2.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// Paramètres de l'entreprise (une seule ligne, id = "default").
+/// Les valeurs par défaut sont provisoires et modifiables depuis l'administration.
+model BusinessSettings {
+  id                      String   @id @default("default")
+  businessName            String   @default("Chimi Events")
+  legalName               String?
+  addressLines            String?
+  phone                   String?
+  email                   String?
+  website                 String?
+  legalIdentifiers        String?
+  currency                String   @default("EUR") @db.Char(3)
+  timezone                String   @default("Europe/Paris")
+  defaultTaxRateBps       Int      @default(2000)
+  taxLabel                String   @default("TVA")
+  quoteValidityDays       Int      @default(30)
+  invoicePaymentTermsDays Int      @default(30)
+  quoteTerms              String?
+  invoiceFooter           String?
+  notifyEmail             String?
+  demoMode                Boolean  @default(false)
+  createdAt               DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt               DateTime @updatedAt @db.Timestamptz(3)
+}
