@@ -10,6 +10,7 @@ Application web destinée à une entreprise de services événementiels : locati
 - [Architecture](docs/architecture.md)
 - [Modèle de données et cycle de vie des demandes](docs/modele-de-donnees.md)
 - [Journal des décisions techniques](docs/decisions.md)
+- [Problèmes connus et points de vigilance](docs/problemes-connus.md)
 
 ## Stack
 

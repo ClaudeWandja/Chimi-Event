@@ -68,3 +68,13 @@ On livre une configuration générique : images Docker de l'API et du site, Post
 - **Charte de la langue française** : l'interface, les courriels, les devis et les factures sont en français.
 
 Ces points orientent la conception ; ils ne remplacent pas un avis juridique.
+
+## Stabilisation (19/10/2026)
+
+### D14. Le site attend l'API au démarrage en développement
+
+`npm run dev` lançait le site avant que l'API n'écoute : les premières requêtes échouaient (502), puis réussissaient au réessai. Le site démarre maintenant après une réponse positive de `/api/v1/health` (`scripts/wait-for-url.js`, sans dépendance supplémentaire, délai max 90 s avec un message explicatif).
+
+### D15. Pas de règle `consistent-type-imports` côté API
+
+Dans l'API, transformer en `import type` une classe utilisée seulement comme type de paramètre de constructeur supprime les métadonnées dont NestJS a besoin pour l'injection de dépendances, et casse l'application au démarrage. La règle n'est donc active que dans le site (où `verbatimModuleSyntax` l'exige). La configuration initiale, qui interdisait les `import type` partout, était erronée.
