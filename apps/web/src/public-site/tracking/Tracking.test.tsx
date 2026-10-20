@@ -42,7 +42,7 @@ describe('suivi de demande', () => {
     expect(screen.getByText('En attente de validation')).toBeInTheDocument();
     expect(
       within(screen.getByRole('main')).getByRole('link', { name: '514 555-0100' }),
-    ).toHaveAttribute('href', 'tel:5145550100');
+    ).toHaveAttribute('href', 'tel:+15145550100');
   });
 
   it('explique qu’un lien est invalide et propose la recherche par référence', async () => {

@@ -70,6 +70,12 @@ function RequestDetailView({ request }: { request: RequestDetail }) {
         actions={<CallButton phoneHref={phoneHref} phoneDisplay={request.customer.phoneDisplay} />}
       />
 
+      {request.anonymizedAt && (
+        <Notice tone="info" className="mb-6" title="Demande anonymisée">
+          Les renseignements personnels de cette demande ont été effacés le{' '}
+          {formatDateTime(request.anonymizedAt)} (Loi 25).
+        </Notice>
+      )}
       <section
         aria-labelledby="prochaine-etape"
         className="mb-6 space-y-3 rounded-card border-2 border-brand-100 bg-surface p-5"

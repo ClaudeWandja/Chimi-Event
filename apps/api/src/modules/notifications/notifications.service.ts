@@ -150,7 +150,7 @@ export class NotificationsService implements OnApplicationBootstrap, OnModuleDes
         },
       });
       this.logger.warn(
-        `Courriel « ${message.subject} » non envoyé (tentative ${message.attempts}) : ${reason}`,
+        `Courriel ${message.id} (${message.type}) non envoyé, tentative ${message.attempts} : ${reason}`,
       );
       return false;
     }

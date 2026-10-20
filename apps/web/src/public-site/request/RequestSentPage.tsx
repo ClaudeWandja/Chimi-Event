@@ -1,3 +1,4 @@
+import { phoneHref } from '@chimi/shared';
 import { CheckCircle2, Mail, PhoneCall, Search } from 'lucide-react';
 import { useState } from 'react';
 import { usePublicSettings } from '../../lib/queries';
@@ -59,7 +60,7 @@ export function RequestSentPage() {
                 Une question d’ici là ? Appelez-nous au{' '}
                 <a
                   className="font-medium text-brand-700 underline"
-                  href={`tel:${settings.data.phone.replace(/[^\d+]/g, '')}`}
+                  href={phoneHref(settings.data.phone)}
                 >
                   {settings.data.phone}
                 </a>

@@ -1,4 +1,5 @@
-import { INestApplication, VersioningType } from '@nestjs/common';
+import { VersioningType } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
@@ -15,12 +16,15 @@ export const DOCS_PATH = 'api/docs';
  * Configuration HTTP commune à l'application réelle et aux tests de bout en bout,
  * pour que les tests vérifient exactement le comportement de production.
  */
-export function configureApp(app: INestApplication): void {
+export function configureApp(app: NestExpressApplication): void {
   const config = app.get<ConfigService<EnvironmentVariables, true>>(ConfigService);
   const isProduction = config.get('NODE_ENV', { infer: true }) === 'production';
 
   app.setGlobalPrefix(API_PREFIX);
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
+
+  const trustProxy = config.get('TRUST_PROXY', { infer: true });
+  if (trustProxy) app.set('trust proxy', trustProxy);
 
   app.use(helmet());
   app.use(cookieParser(config.get('COOKIE_SECRET', { infer: true })));

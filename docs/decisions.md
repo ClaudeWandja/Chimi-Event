@@ -160,3 +160,11 @@ Toute réponse 401 de l'API efface l'administrateur en mémoire, ce qui renvoie 
 ### D34. Statistiques lisibles
 
 Une série par graphique (pas de légende, le titre la nomme), période écrite en toutes lettres, barres fines à extrémité arrondie, grille discrète, infobulle au survol et tableau des chiffres sous chaque graphique (accessibilité). Couleur validée par le script du guide de visualisation (contraste ≥ 3:1).
+
+### D35. Tests navigateur sur l'application réelle
+
+Les parcours Playwright s'exécutent contre l'API **compilée** et le site **construit pour la production** (`vite preview`), jamais contre des serveurs de développement ni une API simulée, sur une base dédiée (`chimi_e2e`) vidée puis remplie d'un jeu de données connu avant chaque exécution. L'administrateur se connecte une fois (session réutilisée) et le parcours de connexion est testé à part. Les données propres à chaque test (demandes) sont créées par l'API publique avec des noms uniques : les tests restent indépendants et respectent les limites de débit (5 connexions/min, 10 demandes/h). Un seul navigateur (Chromium) en CI : les parcours testent le métier, pas les moteurs de rendu.
+
+### D36. Liens d'appel au format international
+
+Tous les liens « tel: » utilisent le format international (`tel:+15145550100`) via `phoneHref` du paquet partagé, y compris le numéro de l'entreprise saisi librement dans Paramètres : certains téléphones et logiciels de téléphonie interprètent mal un numéro à 10 chiffres sans indicatif.

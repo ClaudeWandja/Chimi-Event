@@ -592,3 +592,38 @@ export function usePaymentProvider() {
     staleTime: Infinity,
   });
 }
+
+// ───────────── Protection des renseignements personnels (Loi 25) ─────────────
+
+export interface PrivacyPreview {
+  retentionMonths: number;
+  cutoffDate: string;
+  eligibleRequests: number;
+  alreadyAnonymizedRequests: number;
+  anonymizedCustomers: number;
+  automatic: boolean;
+}
+
+export function usePrivacy() {
+  return useQuery({
+    queryKey: ['admin', 'privacy'],
+    queryFn: () => apiRequest<PrivacyPreview>('/admin/privacy'),
+  });
+}
+
+export function useAnonymizeExpired() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      post<{ anonymizedRequests: number; anonymizedCustomers: number }>('/admin/privacy/anonymize'),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['admin'] }),
+  });
+}
+
+export function useAnonymizeCustomer(id: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => post<{ anonymizedRequests: number }>(`/admin/customers/${id}/anonymize`),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['admin'] }),
+  });
+}

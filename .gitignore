@@ -34,3 +34,6 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Session de connexion enregistrée par les tests Playwright
+tests/e2e/.auth/

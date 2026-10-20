@@ -200,6 +200,7 @@ export interface RequestDetail {
   }>;
   submittedAt: string;
   consentAt: string;
+  anonymizedAt: string | null;
   statusChangedAt: string;
 }
 
@@ -261,6 +262,7 @@ export interface CustomerDetail {
   phoneNormalized: string | null;
   organization: string | null;
   internalNotes: string | null;
+  anonymizedAt: string | null;
   createdAt: string;
   possibleDuplicates: Array<{ id: string; fullName: string; email: string | null }>;
   bookingRequests: Array<{

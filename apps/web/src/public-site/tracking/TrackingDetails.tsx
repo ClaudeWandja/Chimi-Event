@@ -1,3 +1,4 @@
+import { phoneHref } from '@chimi/shared';
 import { CalendarDays, MapPin, Phone } from 'lucide-react';
 import { formatDateRange, formatDateTime } from '../../lib/format';
 import type { TrackingView } from '../../lib/types';
@@ -72,7 +73,7 @@ export function TrackingDetails({ tracking }: { tracking: TrackingView }) {
           <div className="mt-3 flex flex-wrap gap-4">
             {tracking.business.phone && (
               <a
-                href={`tel:${tracking.business.phone.replace(/[^\d+]/g, '')}`}
+                href={phoneHref(tracking.business.phone)}
                 className="inline-flex items-center gap-2 font-medium text-brand-700 underline"
               >
                 <Phone aria-hidden="true" className="size-4" />

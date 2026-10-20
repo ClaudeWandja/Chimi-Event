@@ -1,3 +1,4 @@
+import { phoneHref } from '@chimi/shared';
 import { ClipboardList, Menu, Phone, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router';
@@ -143,7 +144,7 @@ export function PublicLayout() {
             <p className="font-semibold text-white">Nous joindre</p>
             {settings.data?.phone && (
               <a
-                href={`tel:${settings.data.phone.replace(/[^\d+]/g, '')}`}
+                href={phoneHref(settings.data.phone)}
                 className="mt-2 flex items-center gap-2 underline-offset-4 hover:underline"
               >
                 <Phone aria-hidden="true" className="size-4" />

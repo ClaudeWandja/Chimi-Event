@@ -512,6 +512,7 @@ export class BookingRequestsService {
       })),
       submittedAt: request.submittedAt.toISOString(),
       consentAt: request.consentAt.toISOString(),
+      anonymizedAt: request.anonymizedAt?.toISOString() ?? null,
       statusChangedAt: request.statusChangedAt.toISOString(),
     };
   }

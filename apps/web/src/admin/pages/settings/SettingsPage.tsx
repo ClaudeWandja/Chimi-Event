@@ -2,6 +2,7 @@ import { NavLink, Navigate, Route, Routes } from 'react-router';
 import { cx } from '../../../ui/cx';
 import { PageHeader } from '../../ui/PageHeader';
 import { AccountsSection } from './AccountsSection';
+import { PrivacySection } from './PrivacySection';
 import { AuditSection, NotificationsSection } from './LogsSections';
 import { BlocksSection, CategoriesSection } from './CatalogSettingsSections';
 import { BusinessSection, TaxesSection } from './BusinessSections';
@@ -11,6 +12,7 @@ const SECTIONS = [
   { path: 'taxes', label: 'Taxes' },
   { path: 'categories', label: 'Catégories' },
   { path: 'fermetures', label: 'Fermetures' },
+  { path: 'confidentialite', label: 'Confidentialité (Loi 25)' },
   { path: 'comptes', label: 'Comptes et mot de passe' },
   { path: 'courriels', label: 'Courriels envoyés' },
   { path: 'journal', label: 'Journal des opérations' },
@@ -50,6 +52,7 @@ export function SettingsPage() {
             <Route path="taxes" element={<TaxesSection />} />
             <Route path="categories" element={<CategoriesSection />} />
             <Route path="fermetures" element={<BlocksSection />} />
+            <Route path="confidentialite" element={<PrivacySection />} />
             <Route path="comptes" element={<AccountsSection />} />
             <Route path="courriels" element={<NotificationsSection />} />
             <Route path="journal" element={<AuditSection />} />

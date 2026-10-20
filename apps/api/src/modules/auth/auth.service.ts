@@ -41,20 +41,25 @@ export class AuthService {
     const admin = await this.prisma.admin.findUnique({ where: { email } });
     const now = new Date();
 
-    if (admin?.lockedUntil && admin.lockedUntil > now) {
-      const minutes = Math.ceil((admin.lockedUntil.getTime() - now.getTime()) / 60_000);
+    // Le mot de passe est toujours vérifié (même durée de réponse dans tous les cas).
+    this.dummyHash ??= this.passwords.hash(randomBytes(16).toString('hex'));
+    const valid = await this.passwords.verify(
+      password,
+      admin?.passwordHash ?? (await this.dummyHash),
+    );
+
+    const locked = Boolean(admin?.lockedUntil && admin.lockedUntil > now);
+    if (locked) {
+      // Le verrouillage n'est révélé qu'à qui fournit le bon mot de passe : un tiers qui essaie
+      // des mots de passe reçoit toujours le même message et ne peut pas savoir si le compte existe.
+      if (!valid) throw INVALID_CREDENTIALS();
+      const minutes = Math.ceil((admin!.lockedUntil!.getTime() - now.getTime()) / 60_000);
       throw new ApiError(
         HttpStatus.TOO_MANY_REQUESTS,
         'ACCOUNT_LOCKED',
         `Trop de tentatives de connexion. Par sécurité, réessayez dans ${minutes} minute${minutes > 1 ? 's' : ''}.`,
       );
     }
-
-    this.dummyHash ??= this.passwords.hash(randomBytes(16).toString('hex'));
-    const valid = await this.passwords.verify(
-      password,
-      admin?.passwordHash ?? (await this.dummyHash),
-    );
 
     if (!admin || !valid || !admin.isActive) {
       if (admin) {

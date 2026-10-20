@@ -32,9 +32,9 @@ export function formatPhone(e164: string): string {
   return match ? `${match[1]} ${match[2]}-${match[3]}` : e164;
 }
 
-/** Lien cliquable « Appeler le client ». */
-export function phoneHref(e164: string): string {
-  return `tel:${e164}`;
+/** Lien cliquable « tel: » au format international (« 514 555-0100 » → « tel:+15145550100 »). */
+export function phoneHref(phone: string): string {
+  return `tel:${normalizePhone(phone) ?? phone.replace(/[^\d+]/g, '')}`;
 }
 
 /** « camille.tremblay@example.com » → « c***@example.com » (page de suivi publique). */

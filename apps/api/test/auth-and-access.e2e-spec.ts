@@ -69,6 +69,11 @@ describe('Authentification et contrôle d’accès', () => {
         auth.login('cible@example.test', 'mauvais mot de passe', meta),
       ).rejects.toMatchObject({ code: 'INVALID_CREDENTIALS' });
     }
+    // Pendant le verrouillage, un mot de passe faux reçoit la réponse habituelle : rien n'est révélé…
+    await expect(auth.login('cible@example.test', 'encore faux', meta)).rejects.toMatchObject({
+      code: 'INVALID_CREDENTIALS',
+    });
+    // …seul le titulaire, avec le bon mot de passe, apprend que son compte est verrouillé.
     await expect(auth.login('cible@example.test', ADMIN_PASSWORD, meta)).rejects.toMatchObject({
       code: 'ACCOUNT_LOCKED',
     });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { maskEmail, normalizeEmail, normalizePhone, formatPhone } from './contact.js';
+import { maskEmail, normalizeEmail, normalizePhone, formatPhone, phoneHref } from './contact.js';
 import {
   addDays,
   formatDateLong,
@@ -83,6 +83,11 @@ describe('coordonnées', () => {
     expect(normalizePhone('12')).toBeNull();
     expect(normalizePhone('')).toBeNull();
     expect(normalizePhone(undefined)).toBeNull();
+  });
+
+  it('construit un lien d’appel au format international', () => {
+    expect(phoneHref('514 555-0100')).toBe('tel:+15145550100');
+    expect(phoneHref('+15145551234')).toBe('tel:+15145551234');
   });
 
   it('formate et masque pour l’affichage', () => {

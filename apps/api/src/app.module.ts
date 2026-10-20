@@ -13,6 +13,7 @@ import { CustomersModule } from './modules/customers/customers.module.js';
 import { DashboardModule } from './modules/dashboard/dashboard.module.js';
 import { DocumentsModule } from './modules/documents/documents.module.js';
 import { NotificationsModule } from './modules/notifications/notifications.module.js';
+import { PrivacyModule } from './modules/privacy/privacy.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { SettingsModule } from './modules/settings/settings.module.js';
 
@@ -42,6 +43,7 @@ const envFile = findEnvFile();
     BookingRequestsModule,
     DocumentsModule,
     DashboardModule,
+    PrivacyModule,
   ],
   providers: [
     // Déclaré avant le garde de session : les abus sont bloqués avant toute requête en base.

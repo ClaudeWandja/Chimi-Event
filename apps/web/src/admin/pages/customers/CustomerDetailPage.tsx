@@ -8,7 +8,8 @@ import { Field, TextArea, TextInput } from '../../../ui/Field';
 import { Notice } from '../../../ui/Notice';
 import { ErrorState, LoadingState } from '../../../ui/States';
 import { StatusBadge } from '../../../ui/StatusBadge';
-import { useCustomer, useUpdateCustomer } from '../../hooks';
+import { useAnonymizeCustomer, useCustomer, useUpdateCustomer } from '../../hooks';
+import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import type { CustomerDetail } from '../../types';
 import { Card, PageHeader } from '../../ui/PageHeader';
 import { useToast } from '../../ui/toast-context';
@@ -122,9 +123,49 @@ function CustomerView({ customer }: { customer: CustomerDetail }) {
               </ul>
             </Notice>
           )}
+          {customer.anonymizedAt ? (
+            <Notice tone="info" title="Données effacées">
+              Les renseignements personnels de ce client ont été effacés le{' '}
+              {formatDateTime(customer.anonymizedAt)} (Loi 25).
+            </Notice>
+          ) : (
+            <ForgetCustomer customer={customer} />
+          )}
         </div>
       </div>
     </>
+  );
+}
+
+/** Droit à l'effacement (Loi 25), à la demande du client. */
+function ForgetCustomer({ customer }: { customer: CustomerDetail }) {
+  const [open, setOpen] = useState(false);
+  const anonymize = useAnonymizeCustomer(customer.id);
+  const toast = useToast();
+  return (
+    <Card
+      title="Effacer les données de ce client"
+      description="À faire si le client le demande. Ses factures émises sont conservées (obligation fiscale)."
+    >
+      <Button variant="danger" onClick={() => setOpen(true)}>
+        Effacer les données de ce client
+      </Button>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title={`Effacer les données de ${customer.fullName} ?`}
+        description="Nom, téléphone, adresse e-mail, notes, messages et courriels seront définitivement effacés. Impossible tant qu’une demande est en cours. Cette action ne peut pas être annulée."
+        confirmLabel="Effacer définitivement"
+        tone="danger"
+        loading={anonymize.isPending}
+        error={anonymize.error?.message}
+        onConfirm={async () => {
+          await anonymize.mutateAsync();
+          toast('Les données du client ont été effacées.');
+          setOpen(false);
+        }}
+      />
+    </Card>
   );
 }
 

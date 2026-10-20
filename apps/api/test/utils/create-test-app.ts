@@ -1,5 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from '../../src/app.module.js';
 import { configureApp } from '../../src/app.setup.js';
 import { MAIL_TRANSPORT } from '../../src/modules/notifications/mail-transport.js';
@@ -14,7 +15,7 @@ export async function createTestApp(): Promise<INestApplication> {
     .overrideProvider(MAIL_TRANSPORT)
     .useValue(new FakeMailTransport())
     .compile();
-  const app = moduleRef.createNestApplication({ logger: ['error'] });
+  const app = moduleRef.createNestApplication<NestExpressApplication>({ logger: ['error'] });
   configureApp(app);
   await app.init();
   return app;
