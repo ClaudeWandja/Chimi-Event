@@ -8,6 +8,6 @@ export default {
   rootDir: '.',
   testMatch: ['<rootDir>/test/**/*.e2e-spec.ts', '<rootDir>/test/**/*.int-spec.ts'],
   globalSetup: '<rootDir>/test/setup/global-setup.js',
-  setupFiles: ['<rootDir>/test/setup/env.js'],
+  setupFiles: ['<rootDir>/test/setup/preload-nest.js', '<rootDir>/test/setup/env.js'],
   testTimeout: 30000,
 };

@@ -7,6 +7,7 @@ import {
 } from '@nestjs/swagger';
 import { ApiError } from '../../common/errors/api-error.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { Public } from '../auth/auth.decorators.js';
 
 export class HealthResponse {
   status!: 'ok';
@@ -18,6 +19,7 @@ export class HealthResponse {
 export class HealthController {
   constructor(private readonly prisma: PrismaService) {}
 
+  @Public()
   @Get()
   @ApiOperation({ summary: 'Vérifie que l’API et la base de données répondent' })
   @ApiOkResponse({ type: HealthResponse })

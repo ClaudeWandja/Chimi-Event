@@ -1,6 +1,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app/App';
+// Polices auto-hébergées (aucun appel à un service tiers).
+import '@fontsource-variable/inter';
+import '@fontsource-variable/cormorant-garamond';
 import './styles/index.css';
 
 const container = document.getElementById('root');

@@ -69,6 +69,38 @@ export class EnvironmentVariables {
   @IsOptional()
   @IsEmail()
   ADMIN_NOTIFY_EMAIL?: string;
+
+  /** Adresse publique du site, utilisée dans les liens des courriels (suivi de demande). */
+  @IsOptional()
+  @IsUrl({ require_tld: false, require_protocol: true })
+  PUBLIC_WEB_URL?: string;
+
+  /** Envoi automatique des courriels en file d'attente (désactivé pendant les tests). */
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  NOTIFICATIONS_WORKER?: 'true' | 'false';
+
+  /** Anonymisation automatique quotidienne des demandes expirées (Loi 25). « false » pour la désactiver. */
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  PRIVACY_AUTO_ANONYMIZE?: 'true' | 'false';
+
+  /**
+   * Nombre de proxys (hébergeur, répartiteur de charge) devant l'API. Indispensable en production
+   * derrière un proxy HTTPS : sans lui, tous les visiteurs ont la même adresse IP et partagent
+   * les limites de tentatives (connexion, envoi de demandes).
+   */
+  @IsOptional()
+  @Transform(({ value }) => (value === undefined || value === '' ? undefined : Number(value)))
+  @IsInt()
+  @Min(0)
+  @Max(5)
+  TRUST_PROXY?: number;
+
+  /** Dossier de stockage des photos téléversées. */
+  @IsOptional()
+  @IsString()
+  UPLOAD_DIR?: string;
 }
 
 export function validateEnv(config: Record<string, unknown>): EnvironmentVariables {

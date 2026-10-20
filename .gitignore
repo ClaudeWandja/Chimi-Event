@@ -11,6 +11,7 @@ coverage/
 .env
 .env.*
 !.env.example
+!.env.production.example
 
 # Fichiers téléversés en local
 apps/api/storage/
@@ -34,3 +35,9 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Session de connexion enregistrée par les tests Playwright
+tests/e2e/.auth/
+
+# Configuration et sauvegardes de production (secrets et données personnelles)
+backups/

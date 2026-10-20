@@ -2,7 +2,7 @@ name: Vérifications
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
 
 permissions:
@@ -68,3 +68,72 @@ jobs:
 
       - name: Tests d'intégration de l'API (PostgreSQL)
         run: npm run test:integration
+
+  e2e:
+    name: Parcours dans le navigateur (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: chimi
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: chimi_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U chimi -d chimi_e2e"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Base éphémère propre à la CI : aucun secret réel.
+      DATABASE_URL: postgresql://chimi:ci-only-password@localhost:5432/chimi_e2e
+      DATABASE_URL_E2E: postgresql://chimi:ci-only-password@localhost:5432/chimi_e2e
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Installer le navigateur Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Construire puis exécuter les parcours
+        run: npm run test:e2e
+
+      - name: Conserver le rapport en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rapport-playwright
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  docker:
+    name: Images Docker de production
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Construire l'image de l'API
+        run: docker build --target api -t chimi-events-api .
+
+      - name: Construire l'image du site (Caddy)
+        run: docker build --target web -t chimi-events-web .
+
+      - name: Valider la configuration Caddy
+        run: docker run --rm -e SITE_ADDRESS=:80 chimi-events-web caddy validate --config /etc/caddy/Caddyfile

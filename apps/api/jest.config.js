@@ -29,4 +29,5 @@ export default {
   ...baseConfig,
   rootDir: '.',
   testMatch: ['<rootDir>/src/**/*.spec.ts'],
+  setupFiles: ['<rootDir>/test/setup/preload-nest.js'],
 };

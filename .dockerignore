@@ -1,0 +1,18 @@
+# Seul le code source entre dans l'image : jamais de secrets, de dépendances locales ni de données.
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+apps/api/src/generated
+apps/api/storage
+storage
+.env
+.env.*
+!.env.example
+.git
+.github
+.claude
+test-results
+playwright-report
+tests/e2e/.auth
+**/coverage
+*.log

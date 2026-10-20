@@ -1,0 +1,5 @@
+# Les pages d'administration et de suivi des demandes ne doivent pas être indexées.
+User-agent: *
+Disallow: /admin
+Disallow: /suivi
+Disallow: /api

@@ -17,15 +17,17 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p tests/e2e",
     "test": "npm run test --workspaces --if-present",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
-    "test:integration": "npm run test:integration -w @chimi/api"
+    "test:integration": "npm run test:integration -w @chimi/api",
+    "test:e2e": "npm run build && playwright test"
   },
   "type": "module",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.64.1",
     "@types/node": "^24.19.2",
     "concurrently": "^10.0.6",
     "eslint": "^10.13.0",
@@ -43,6 +45,7 @@
     "@swc/core@1.16.18": true,
     "unrs-resolver@1.12.2": true,
     "@parcel/watcher": false,
-    "@scarf/scarf": false
+    "@scarf/scarf": false,
+    "esbuild@0.28.2": true
   }
 }
