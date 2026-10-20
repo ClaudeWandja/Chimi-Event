@@ -1,0 +1,46 @@
+# Proxy HTTPS de production (Caddy) : un seul domaine pour le site et l'API (décision D7).
+# SITE_ADDRESS = « chimi-events.ca » → certificat HTTPS Let's Encrypt automatique
+#                « :80 » → essai local sans HTTPS (avec HTTP_PORT=8080 : http://localhost:8080)
+{
+	admin off
+}
+
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	# En-têtes communs (l'API ajoute les siens via Helmet).
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+
+	# API : relais vers le conteneur de l'API (adresse réelle du visiteur transmise, TRUST_PROXY=1).
+	handle /api/* {
+		request_body {
+			max_size 12MB
+		}
+		reverse_proxy api:3000
+	}
+
+	# Site : fichiers construits ; toute autre adresse renvoie l'application (routes côté navigateur).
+	handle {
+		root * /srv
+		header {
+			Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+			Referrer-Policy "same-origin"
+			Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+			X-Frame-Options "DENY"
+			Cross-Origin-Opener-Policy "same-origin"
+		}
+		# Fichiers à nom versionné : cache long ; le reste (index.html) toujours revalidé.
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@pages not path /assets/*
+		header @pages Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+
+	# Pas de journal d'accès : les adresses de suivi (/suivi/<jeton>) sont confidentielles.
+}

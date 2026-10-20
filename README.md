@@ -1,6 +1,6 @@
 # Chimi Events — plateforme de réservation événementielle
 
-> **État du projet : Phase 5 terminée (intégration, sécurité, Loi 25).** Le site public et l'administration sont fonctionnels de bout en bout et vérifiés automatiquement dans un vrai navigateur (Playwright) contre l'API et PostgreSQL. La revue de sécurité et l'anonymisation Loi 25 sont faites ; reste la phase 6 (livraison, hébergement). Voir [l'avancement](#avancement) et la [revue de sécurité](docs/securite.md).
+> **État du projet : Phase 6 terminée (livraison).** Le site public et l'administration sont fonctionnels de bout en bout, vérifiés automatiquement (198 tests, dont 8 parcours dans un vrai navigateur) et prêts à être mis en ligne avec Docker : voir le [guide de mise en ligne](docs/deploiement.md), la [liste de contrôle de sécurité](docs/securite.md) et le [guide de l'administration](docs/guide-administration.md) pour l'équipe. Restent à décider : l'hébergeur, le fournisseur de courriel et l'activation du paiement en ligne (Stripe).
 
 Application web destinée à une entreprise de services événementiels : location de matériel et de mobilier, décoration sur place et autres prestations configurables. Les clients composent une demande sans créer de compte ; l'entreprise la valide après un échange téléphonique, puis gère réservations, stock, devis, factures et statistiques depuis une administration pensée pour des utilisateurs non techniciens.
 
@@ -13,6 +13,9 @@ Application web destinée à une entreprise de services événementiels : locati
 - [Problèmes connus et points de vigilance](docs/problemes-connus.md)
 - [API : conventions et principales routes](docs/api.md) — référence complète dans Swagger
 - [Sécurité, Loi 25 et liste de contrôle avant la mise en production](docs/securite.md)
+- [Mise en ligne, mises à jour et sauvegardes](docs/deploiement.md)
+- [Guide de vérification manuelle](docs/guide-verification.md)
+- [Guide de l'administration (pour l'équipe)](docs/guide-administration.md)
 
 ## Stack
 
@@ -65,7 +68,7 @@ Aucun compte n'est créé automatiquement. Dans un terminal :
 npm run admin:create -w @chimi/api
 ```
 
-Le script demande le nom, l'adresse e-mail et le mot de passe (12 caractères minimum, saisie masquée : le mot de passe n'apparaît ni à l'écran, ni dans l'historique, ni dans un fichier). En production, après `npm run build` : `node apps/api/dist/scripts/create-admin.js`.
+Le script demande le nom, l'adresse e-mail et le mot de passe (12 caractères minimum, saisie masquée : le mot de passe n'apparaît ni à l'écran, ni dans l'historique, ni dans un fichier). En production (Docker) : voir [la mise en ligne](docs/deploiement.md#créer-le-premier-compte-administrateur).
 
 ## Données de démonstration (développement uniquement)
 
@@ -116,7 +119,9 @@ apps/api          API NestJS (prisma/ : schéma et migrations)
 apps/web          Site public (public-site/) et administration (admin/, chargée à part)
 packages/shared   Règles et libellés partagés
 docs/             Documentation de conception
-docker/           Scripts d'initialisation de PostgreSQL
+docker/           PostgreSQL (développement), démarrage de l'API et Caddy (production)
+scripts/          Démarrage en développement, sauvegarde et restauration
+tests/e2e/        Parcours Playwright
 ```
 
 ## Avancement
@@ -129,4 +134,4 @@ docker/           Scripts d'initialisation de PostgreSQL
 | 3 — Interface publique     | ✅ Terminée | Accueil, catalogue (recherche, filtres, pagination), fiches, « Ma demande » (estimation, disponibilité indicative), formulaire en 3 étapes, confirmation, suivi par lien ou référence + e-mail, confidentialité (Loi 25) ; 47 tests Vitest/Testing Library ; parcours complet vérifié dans le navigateur (ordinateur et mobile 375 px, sans débordement), courriels reçus dans Mailpit                                                                                                |
 | 4 — Administration         | ✅ Terminée | Connexion, tableau de bord « À faire aujourd’hui », demandes et réservations (fiche tout-en-un, confirmation avec appel téléphonique et contrôle du stock), services et matériel (photos, calendrier), clients, devis, factures, avoirs, paiements, statistiques, paramètres (taxes, fermetures, comptes, courriels, journal) ; 12 tests Vitest dédiés ; parcours vérifié dans le navigateur (dont refus faute de stock puis confirmation), aucun débordement en mobile               |
 | 5 — Intégration et E2E     | ✅ Terminée | 8 tests Playwright (les 6 parcours exigés : catalogue, demande sans compte et suivi, réception dans l'administration, connexion, confirmation et refus, refus d'une réservation faute de stock) sur API et PostgreSQL réels ; revue des permissions et de la sécurité ([docs/securite.md](docs/securite.md)) ; anonymisation Loi 25 (automatique et à la demande) ; au total 198 tests automatisés (28 partagés, 37 unitaires et 66 d'intégration de l'API, 59 du site, 8 navigateur) |
-| 6 — Livraison              | ⏳ À faire  |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| 6 — Livraison              | ✅ Terminée | Images Docker de production (API non privilégiée, site servi par Caddy avec HTTPS automatique et en-têtes de sécurité), pile `docker-compose.prod.yml` démarrée et vérifiée en local (migrations, santé, CSP sans erreur, création du premier compte, administration), sauvegarde et restauration testées par un aller-retour ; guides de mise en ligne, de vérification manuelle et d'utilisation                                                                                    |

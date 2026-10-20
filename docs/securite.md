@@ -44,11 +44,11 @@ _Revue réalisée le 19/10/2026 (phase 5). Chaque point « ✅ » est vérifié 
 
 1. **Variables d'environnement** : `NODE_ENV=production`, `COOKIE_SECRET` long et aléatoire, `DATABASE_URL` avec un mot de passe fort, `WEB_ORIGIN` et `PUBLIC_WEB_URL` = l'adresse HTTPS réelle, SMTP réel, `TRUST_PROXY=1` (ou le nombre de proxys) derrière un proxy HTTPS.
 2. **HTTPS obligatoire** devant le site et l'API (même domaine, cf. D7) ; redirection HTTP → HTTPS.
-3. **En-têtes du site public** (servi par le proxy) : `Content-Security-Policy` stricte, `Referrer-Policy: same-origin`, `X-Content-Type-Options: nosniff`, `Permissions-Policy`. Un exemple est fourni avec la configuration de déploiement (phase 6).
-4. **Premier compte** : `node apps/api/dist/scripts/create-admin.js` (saisie masquée) ; ne jamais charger les données de démonstration en production (le script le refuse).
+3. **En-têtes du site public** (servi par le proxy) : `Content-Security-Policy` stricte, `Referrer-Policy: same-origin`, `X-Content-Type-Options: nosniff`, `Permissions-Policy`. Ils sont appliqués par Caddy (`docker/caddy/Caddyfile`, voir [deploiement.md](deploiement.md)).
+4. **Premier compte** : `docker compose … exec api node dist/scripts/create-admin.js` (saisie masquée, voir [deploiement.md](deploiement.md)) ; ne jamais charger les données de démonstration en production (le script le refuse).
 5. **Taxes** : saisir les numéros de TPS et TVQ (sinon l'émission de factures est bloquée) et faire valider les taux par le comptable.
 6. **Politique de confidentialité** : la compléter (responsable de la protection des renseignements personnels, durée de conservation retenue).
-7. **Sauvegardes** chiffrées et testées de PostgreSQL et du dossier des photos.
+7. **Sauvegardes** chiffrées et testées de PostgreSQL et du dossier des photos : `scripts/backup.sh` chaque nuit, copie chiffrée hors du serveur, restauration testée (`scripts/restore.sh`).
 8. **Mises à jour** : surveiller les avis de sécurité des dépendances (`npm audit`), en particulier Prisma (avertissement `pg`, P6).
 
 ## 4. Limites connues

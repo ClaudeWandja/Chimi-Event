@@ -40,10 +40,13 @@ export class SmtpMailTransport implements MailTransport {
   async send(mail: OutgoingMail): Promise<void> {
     const host = this.config.get('SMTP_HOST', { infer: true });
     if (!host) throw new MailNotConfiguredError();
+    const port = this.config.get('SMTP_PORT', { infer: true }) ?? 587;
     this.transporter ??= nodemailer.createTransport({
       host,
-      port: this.config.get('SMTP_PORT', { infer: true }) ?? 587,
-      secure: (this.config.get('SMTP_PORT', { infer: true }) ?? 587) === 465,
+      port,
+      secure: port === 465,
+      // En production, jamais de courriel (données personnelles) envoyé en clair.
+      requireTLS: this.config.get('NODE_ENV', { infer: true }) === 'production',
       auth: this.config.get('SMTP_USER', { infer: true })
         ? {
             user: this.config.get('SMTP_USER', { infer: true }),

@@ -22,27 +22,31 @@ async function askHidden(question: string): Promise<string> {
   stdin.setEncoding('utf8');
   return new Promise((resolve, reject) => {
     let value = '';
-    const onData = (char: string) => {
-      switch (char) {
-        case '\r':
-        case '\n':
-        case '\u0004':
-          stdin.setRawMode?.(false);
-          stdin.pause();
-          stdin.off('data', onData);
-          stdout.write('\n');
-          resolve(value);
-          break;
-        case '\u0003':
-          stdin.setRawMode?.(false);
-          reject(new Error('Création annulée.'));
-          break;
-        case '\u007f':
-        case '\b':
-          value = value.slice(0, -1);
-          break;
-        default:
-          value += char;
+    // Un collage (gestionnaire de mots de passe) arrive en un seul bloc : on traite caractère par caractère.
+    const onData = (chunk: string) => {
+      for (const char of chunk) {
+        switch (char) {
+          case '\r':
+          case '\n':
+          case '\u0004':
+            stdin.setRawMode?.(false);
+            stdin.pause();
+            stdin.off('data', onData);
+            stdout.write('\n');
+            resolve(value);
+            return;
+          case '\u0003':
+            stdin.setRawMode?.(false);
+            stdin.off('data', onData);
+            reject(new Error('Création annulée.'));
+            return;
+          case '\u007f':
+          case '\b':
+            value = value.slice(0, -1);
+            break;
+          default:
+            value += char;
+        }
       }
     };
     stdin.on('data', onData);

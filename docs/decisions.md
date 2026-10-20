@@ -168,3 +168,7 @@ Les parcours Playwright s'exécutent contre l'API **compilée** et le site **con
 ### D36. Liens d'appel au format international
 
 Tous les liens « tel: » utilisent le format international (`tel:+15145550100`) via `phoneHref` du paquet partagé, y compris le numéro de l'entreprise saisi librement dans Paramètres : certains téléphones et logiciels de téléphonie interprètent mal un numéro à 10 chiffres sans indicatif.
+
+### D37. Déploiement : Docker Compose sur un serveur, HTTPS par Caddy
+
+L'hébergeur n'étant pas choisi, la livraison vise la solution la plus portable : un serveur Linux avec Docker (`docker-compose.prod.yml`). Deux images issues d'un même `Dockerfile` : l'API (utilisateur non privilégié, migrations appliquées au démarrage, vérification de santé) et le site construit servi par **Caddy**, qui obtient et renouvelle seul le certificat HTTPS, relaie `/api` vers l'API (même domaine, D7) et ajoute les en-têtes de sécurité (CSP stricte, HSTS, `Referrer-Policy`). Seul Caddy est exposé ; la base reste interne. Pas de journal d'accès HTTP (les adresses de suivi contiennent un jeton). Sauvegarde et restauration par scripts (`scripts/backup.sh`, `scripts/restore.sh`), vérifiées par un aller-retour complet. En production, l'envoi SMTP exige TLS. Les mêmes images conviennent à un hébergement géré.
